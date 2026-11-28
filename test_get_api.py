@@ -98,7 +98,7 @@ def test_in_time():
                 logger.error(f"Retrying in {delay_seconds}s , secret didn't find ...")
                 time.sleep(delay_seconds)
             else:
-                raise e
+                raise
     else:
         raise TimeoutError("Timed out waiting for the secret to be created.")
 

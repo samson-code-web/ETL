@@ -1,10 +1,10 @@
+from uploading_to_aws_s3_bucket import sending_to_s3
+from botocore.exceptions import ClientError
 from prefect import flow, task
 from get_api import call_api
 from pathlib import Path
-from uploading_to_aws_s3_bucket import sending_to_s3
-from botocore.exceptions import ClientError
-import boto3
 import logging
+import boto3
 import time
 import json
 
@@ -60,10 +60,10 @@ def pipeline(start_date='2020-09-04',
             error_code = e.response["Error"]["Code"]
 
             if error_code == "ResourceNotFoundException":
-                print(f"Retrying in {delay_seconds}s...")
+                logger.error(f"Retrying in {delay_seconds}s...")
                 time.sleep(delay_seconds)
             else:
-                raise e
+                raise
     else:
         raise TimeoutError("Timed out waiting for the secret to be created.")
 

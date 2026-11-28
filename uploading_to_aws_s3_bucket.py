@@ -12,3 +12,4 @@ def sending_to_s3(file_name: str , bucket: str , bucket_key: str):
 
     except ClientError as e:
         logger.error(e.response.get("Error",{}).get("Message",{}))
+        raise
