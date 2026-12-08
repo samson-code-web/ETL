@@ -7,6 +7,7 @@ import logging
 import boto3
 import time
 import json
+import os
 
 logger = logging.getLogger("etl")
 logger.setLevel(logging.INFO)
@@ -41,7 +42,8 @@ def pipeline(start_date='2020-09-04',
              bucket='samson-first-etl-bucket-2026' ,
             key='first/NASA.parquet'):
 
-    secrets_client = boto3.client('secretsmanager', region_name='us-east-2')
+    aws_session = boto3.Session(profile_name=os.getenv("AWS_PROFILE"))
+    secrets_client = aws_session.client(service_name='secretsmanager', region_name='us-east-2')
 
     logger.info("Waiting the for secret to become available...")
 
@@ -74,3 +76,6 @@ def pipeline(start_date='2020-09-04',
 
     uploading_to_s3_bucket(file_name= file_name , bucket=bucket , key=key)
     logger.info("file sent successfully")
+
+if __name__ == '__main__':
+    pipeline()

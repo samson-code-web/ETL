@@ -1,0 +1,41 @@
+services:
+  prefect-server:
+    image: prefecthq/prefect:3-latest
+    restart: unless-stopped
+    command: prefect server start --host 0.0.0.0
+    ports:
+      - "4200:4200"
+    environment:
+      - PREFECT_UI_API_URL=http://localhost:4200/api
+    volumes:
+      - prefect_data:/root/.prefect
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:4200/api/health')"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  etl:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: prefect-etl:first
+    restart: unless-stopped
+    command: >
+      sh -c "prefect work-pool create 'my-local-pool' --type process || true &&
+             prefect deploy --all &&
+             prefect worker start --pool 'my-local-pool'"
+    depends_on:
+      prefect-server:
+        condition: service_healthy
+    environment:
+      - TZ=America/Toronto
+      - PREFECT_API_URL=http://prefect-server:4200/api
+      - AWS_PROFILE=samson-etl
+      - AWS_DEFAULT_REGION=us-east-2
+    volumes:
+      - ~/.aws:/home/samson/.aws:ro
+volumes:
+  prefect_data:
+
+

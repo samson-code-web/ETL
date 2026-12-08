@@ -1,9 +1,11 @@
 from botocore.exceptions import ClientError
 import boto3
 import logging
+import os
 
 def sending_to_s3(file_name: str , bucket: str , bucket_key: str):
-    s3_client = boto3.client("s3",region_name="ca-central-1")
+    aws_session = boto3.Session(profile_name=os.getenv("AWS_PROFILE"))
+    s3_client = aws_session.client("s3",region_name="ca-central-1")
     logger = logging.getLogger(f"etl.{__name__}")
 
     try:

@@ -5,7 +5,7 @@ import json
 from botocore.exceptions import ClientError
 import time
 import logging
-
+import os
 logger = logging.getLogger(f"etl.{__name__}")
 
 def test_call_api(monkeypatch):
@@ -79,7 +79,8 @@ def test_call_api(monkeypatch):
     assert isinstance(value , str)
 
 def test_in_time():
-    secrets_client = boto3.client("secretsmanager")
+    aws_session = boto3.Session(profile_name=os.getenv("AWS_PROFILE"))
+    secrets_client = aws_session.client("secretsmanager",region_name="us-east-2")
     max_attempts = 10
     delay_seconds = 3
 
