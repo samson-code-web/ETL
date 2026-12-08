@@ -1,0 +1,27 @@
+# Python virtual environments & caches
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+
+# Secrets & credentials (NEVER commit these)
+.env
+*.json
+*.pem
+secrets/
+
+# Local logs, data files & databases
+*.log
+app.log
+*.parquet
+*.csv
+*.db
+*.sqlite3
+
+# IDE & OS clutter
+.idea/
+.vscode/
+.DS_Store
