@@ -27,7 +27,7 @@ jobs:
       - name: 3. Configure AWS Credentials via OIDC
         uses: aws-actions/configure-aws-credentials@v4
         with:
-          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          role-to-assume: arn:aws:iam::623955527676:role/github-actions-s3-policy
           aws-region: us-east-2
 
       - name: 4. Verify AWS identity
