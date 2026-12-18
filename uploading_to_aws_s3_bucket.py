@@ -1,6 +1,6 @@
 from botocore.exceptions import ClientError
-import boto3
 import logging
+import boto3
 import os
 
 def sending_to_s3(file_name: str , bucket: str , bucket_key: str):

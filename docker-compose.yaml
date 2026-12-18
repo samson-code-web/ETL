@@ -35,6 +35,7 @@ services:
       - AWS_DEFAULT_REGION=us-east-2
     volumes:
       - ~/.aws:/home/samson/.aws:ro
+
 volumes:
   prefect_data:
 

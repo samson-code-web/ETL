@@ -1,8 +1,8 @@
+from pathlib import Path
+import polars as pl
+import logging
 import httpx
 import time
-import logging
-import polars as pl
-from pathlib import Path
 
 logger = logging.getLogger(f"etl.{__name__}")
 

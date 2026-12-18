@@ -43,7 +43,7 @@ def pipeline(start_date='2020-09-04',
             key='first/NASA.parquet'):
 
     aws_session = boto3.Session(profile_name=os.getenv("AWS_PROFILE"))
-    secrets_client = aws_session.client(service_name='secretsmanager', region_name='us-east-2')
+    secrets_client = aws_session.client(service_name='secretsmanager')
 
     logger.info("Waiting the for secret to become available...")
 

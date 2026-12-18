@@ -1,11 +1,12 @@
-import httpx
-from get_api import call_api
-import boto3
-import json
 from botocore.exceptions import ClientError
-import time
+from get_api import call_api
 import logging
+import boto3
+import httpx
+import json
+import time
 import os
+
 logger = logging.getLogger(f"etl.{__name__}")
 
 def test_call_api(monkeypatch):
@@ -80,7 +81,7 @@ def test_call_api(monkeypatch):
 
 def test_in_time():
     aws_session = boto3.Session(profile_name=os.getenv("AWS_PROFILE"))
-    secrets_client = aws_session.client("secretsmanager",region_name="us-east-2")
+    secrets_client = aws_session.client("secretsmanager")
     max_attempts = 10
     delay_seconds = 3
 
