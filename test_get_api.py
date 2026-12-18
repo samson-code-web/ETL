@@ -1,11 +1,13 @@
-from botocore.exceptions import ClientError
-from get_api import call_api
+import json
 import logging
+import os
+import time
+
 import boto3
 import httpx
-import json
-import time
-import os
+from botocore.exceptions import ClientError
+
+from get_api import call_api
 
 logger = logging.getLogger(f"etl.{__name__}")
 

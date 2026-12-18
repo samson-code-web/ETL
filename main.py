@@ -1,13 +1,15 @@
-from uploading_to_aws_s3_bucket import sending_to_s3
+import json
+import logging
+import os
+import time
+from pathlib import Path
+
+import boto3
 from botocore.exceptions import ClientError
 from prefect import flow, task
+
 from get_api import call_api
-from pathlib import Path
-import logging
-import boto3
-import time
-import json
-import os
+from uploading_to_aws_s3_bucket import sending_to_s3
 
 logger = logging.getLogger("etl")
 logger.setLevel(logging.INFO)
