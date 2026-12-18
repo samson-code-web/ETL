@@ -1,7 +1,9 @@
-from botocore.exceptions import ClientError
 import logging
-import boto3
 import os
+
+import boto3
+from botocore.exceptions import ClientError
+
 
 def sending_to_s3(file_name: str , bucket: str , bucket_key: str):
     aws_session = boto3.Session(profile_name=os.getenv("AWS_PROFILE"))
