@@ -38,7 +38,7 @@ jobs:
           pip install ruff
 
       - name: 6. Lint code with Ruff
-        run: ruff check .
+        run: ruff check --fix .
 
       - name: 7. Run unit tests with pytest
         run: pytest

@@ -21,8 +21,8 @@ def call_api(api_key: str, start_date: str, end_date: str) -> str | None:
                 response = client.get(url=url, params=parameter, follow_redirects=True, timeout=time_secure)
                 response.raise_for_status()
 
-            except (httpx.HTTPStatusError , httpx.RequestError , httpx.ConnectTimeout , httpx.ReadTimeout) as e:
-                logger.exception("%s an error happened ....",e)
+            except (httpx.HTTPStatusError , httpx.RequestError , httpx.ConnectTimeout , httpx.ReadTimeout):
+                logger.exception("%s an error happened ....")
                 raise
 
             data = response.json()
