@@ -1,5 +1,4 @@
 import logging
-import time
 from pathlib import Path
 
 import httpx
@@ -14,22 +13,18 @@ def call_api(api_key: str, start_date: str, end_date: str) -> str | None:
     list_api = []
 
     with httpx.Client() as client:
-        i = 0
-        total_pages = 300
+        try:
+            response = client.get(url=url, params=parameter, follow_redirects=True, timeout=time_secure)
+            response.raise_for_status()
 
-        while True:
-            try:
-                response = client.get(url=url, params=parameter, follow_redirects=True, timeout=time_secure)
-                response.raise_for_status()
+        except (httpx.HTTPStatusError , httpx.RequestError , httpx.ConnectTimeout , httpx.ReadTimeout):
+            logger.exception(" an error happened ....")
+            raise
 
-            except (httpx.HTTPStatusError , httpx.RequestError , httpx.ConnectTimeout , httpx.ReadTimeout):
-                logger.exception("%s an error happened ....")
-                raise
+        data = response.json()
 
-            data = response.json()
-
-            for data_date, data_info in data.get("near_earth_objects", {}).items():
-                df_clean = (
+        for data_date, data_info in data.get("near_earth_objects", {}).items():
+            df_clean = (
                     pl.DataFrame(data_info)
                     .unnest("estimated_diameter")
                     .with_columns([
@@ -53,25 +48,9 @@ def call_api(api_key: str, start_date: str, end_date: str) -> str | None:
                         "astronomical", "lunar", "kilometers", "miles", "orbiting_body", "is_sentry_object"
                     ])
                 )
-                list_api.append(df_clean)
+            list_api.append(df_clean)
 
-            link = data.get("links", {}).get("next")
-
-            if link:
-                url = link
-                parameter = None
-                logger.info("Moving to next url")
-                i += 1
-                logger.info("the value of I became: %s",i)
-                time.sleep(0.5)
-
-            else:
-                logger.info("All pages have been successfully processed!")
-                break
-
-            if i >= total_pages:
-                logger.info("all pages have been processed!")
-                break
+        logger.info("All pages have been successfully processed!")
 
         if list_api:
             logger.info("writing the file")
