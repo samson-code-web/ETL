@@ -2,6 +2,7 @@ import json
 import logging
 import os
 import time
+from datetime import datetime, timedelta
 from pathlib import Path
 
 import boto3
@@ -39,10 +40,12 @@ def uploading_to_s3_bucket(file_name , bucket , key):
     return sending_to_s3(file_name=file_name , bucket=bucket , bucket_key=key)
 
 @flow(name="launching the pipeline")
-def pipeline(start_date='2020-09-04',
-             end_date='2020-09-11',
-             bucket='samson-first-etl-bucket-2026' ,
-            key='first/NASA.parquet'):
+def pipeline(start_date: str | None = None , end_date: str | None = None , bucket: str = "samson-first-etl-bucket-2026" , key: str | None = None,):
+
+    now = datetime.now()
+    resolved_end = end_date or now.strftime("%Y-%m-%d")
+    resolved_start = start_date or (now - timedelta(days=7)).strftime("%Y-%m-%d")
+    resolved_key = key or f"first/date={resolved_end}/NASA.parquet"
 
     aws_session = boto3.Session(profile_name=os.getenv("AWS_PROFILE"))
     secrets_client = aws_session.client(service_name='secretsmanager')
@@ -73,10 +76,10 @@ def pipeline(start_date='2020-09-04',
 
     logger.info("Proceeding with the pipeline using the secret...")
 
-    file_name = extract_task(api_key, start_date, end_date)
+    file_name = extract_task(api_key, start_date=resolved_start, end_date=resolved_end)
     logger.info("call_api function completed.")
 
-    uploading_to_s3_bucket(file_name= file_name , bucket=bucket , key=key)
+    uploading_to_s3_bucket(file_name= file_name , bucket=bucket , key=resolved_key)
     logger.info("file sent successfully")
 
 if __name__ == '__main__':
