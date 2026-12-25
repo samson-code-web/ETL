@@ -3,7 +3,7 @@ services:
     image: metabase/metabase:latest
     restart: unless-stopped
     ports:
-      - "3000:3000"
+      - "127.0.0.1:3000:3000"
     environment:
       - MB_DB_FILE=/metabase-data/metabase.db
     volumes:
@@ -20,7 +20,7 @@ services:
     restart: unless-stopped
     command: prefect server start --host 0.0.0.0
     ports:
-      - "4200:4200"
+      - "127.0.0.1:4200:4200"
     environment:
       - PREFECT_UI_API_URL=http://localhost:4200/api
     volumes:

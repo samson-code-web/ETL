@@ -14,7 +14,3 @@ RUN addgroup --gid 1000 etlgroup \
     && chown -R samson:etlgroup /home/samson /home/samson/PycharmProjects/ETL-NASA
 
 USER samson
-
-CMD ["pytest", "test_get_api.py"]
-
-
