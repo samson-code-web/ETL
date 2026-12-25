@@ -35,6 +35,6 @@ deployments:
     work_queue_name:
     job_variables: {}
   schedules:
-  - cron: 30 3 * * *
+  - cron: 30 3 * * 1
     timezone: America/Toronto
     active: true

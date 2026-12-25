@@ -2,9 +2,11 @@ import json
 import logging
 import os
 import time
+from pathlib import Path
 
 import boto3
 import httpx
+import pytest
 from botocore.exceptions import ClientError
 
 from get_api import call_api
@@ -77,12 +79,31 @@ def test_call_api(monkeypatch):
 
     monkeypatch.setattr(httpx.Client,"get",mock_get_api)
 
-    value =  call_api("my-fake-api-key","unknown","unknown")
+    output_path = None
+    try:
+        output_path = call_api("my-fake-api-key", "unknown", "unknown")
+        assert isinstance(output_path, str)
+    finally:
+        if output_path is not None:
+            Path(output_path).unlink(missing_ok=True)
 
-    assert isinstance(value , str)
+def test_call_api_http_error(monkeypatch):
+    request = httpx.Request(
+        "GET",
+        "https://api.nasa.gov/neo/rest/v1/feed?api_key=test-key",
+    )
+    response = httpx.Response(403, request=request)
+
+    monkeypatch.setattr(httpx.Client, "get", lambda *args, **kwargs: response)
+
+    with pytest.raises(httpx.HTTPStatusError):
+        call_api("test-key", "2026-09-18", "2026-09-18")
 
 def test_in_time():
-    aws_session = boto3.Session(profile_name=os.getenv("AWS_PROFILE"))
+    if os.getenv("RUN_AWS_INTEGRATION_TESTS") != "1":
+        pytest.skip("Set RUN_AWS_INTEGRATION_TESTS=1 to run live AWS/NASA integration tests")
+
+    aws_session = boto3.Session()
     secrets_client = aws_session.client("secretsmanager")
     max_attempts = 10
     delay_seconds = 3
@@ -108,9 +129,15 @@ def test_in_time():
 
     parameter = {"api_key": api_key, "start_date": "2020-09-04", "end_date": "2020-09-11"}
 
-    response = httpx.get("https://api.nasa.gov/neo/rest/v1/feed",params=parameter)
-
-    response.raise_for_status()
+    try:
+        response = httpx.get(
+            "https://api.nasa.gov/neo/rest/v1/feed",
+            params=parameter,
+            follow_redirects=False,
+        )
+        response.raise_for_status()
+    except (httpx.HTTPStatusError, httpx.RequestError) as error:
+        raise RuntimeError(f"NASA integration request failed ({type(error).__name__})") from None
 
     data = response.json()
 
